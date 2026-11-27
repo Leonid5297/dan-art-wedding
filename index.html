@@ -3,10 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// React грузим со своего домена, а не с unpkg.com: через VPN и у части провайдеров unpkg недоступен → белый экран
+window.__resources = {
+  'https://unpkg.com/react@18.3.1/umd/react.production.min.js': './assets/vendor/react.production.min.js',
+  'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js': './assets/vendor/react-dom.production.min.js'
+};
+</script>
 <script src="./support.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=The+Nautigal&family=Great+Vibes&family=Comfortaa:wght@400;500&display=swap" rel="stylesheet">
+<link href="./assets/fonts.css" rel="stylesheet">
 <style>
 /* intro screen shown before the invitation (garlands, A | D monogram, script line, typed date) */
 @font-face{font-family:'Princess Diana';src:url('assets/Princess-Diana.ttf') format('truetype');font-display:swap}
@@ -156,9 +161,7 @@ html.intro-on [data-reveal]{opacity:0 !important;translate:0 22px !important}
 <meta name="theme-color" content="#f4f4f2">
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=The+Nautigal&family=Great+Vibes&family=Comfortaa:wght@400;500&display=swap" rel="stylesheet">
+<link href="./assets/fonts.css" rel="stylesheet">
 <script src="./image-slot.js"></script>
 <style>
 @font-face{font-family:'Princess Diana';src:url('assets/Princess-Diana.ttf') format('truetype');font-display:swap}
