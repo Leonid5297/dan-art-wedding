@@ -392,12 +392,6 @@ a:hover{color:inherit;opacity:.85}
       <form id="rsvp" novalidate style="margin:0;text-align:left">
         <label class="rf-l" for="rf-name">Фамилия и имя</label>
         <input class="rf-i" id="rf-name" name="name" type="text" maxlength="60" placeholder="ФИО" autocomplete="name">
-        <label class="rf-l" for="rf-guests">Количество человек вместе с Вами (дети, супруг/а)</label>
-        <div class="rf-step">
-          <button type="button" data-d="-1" aria-label="Меньше">&minus;</button>
-          <input class="rf-i" id="rf-guests" name="guests" type="text" inputmode="numeric" readonly>
-          <button type="button" data-d="1" aria-label="Больше">+</button>
-        </div>
         <label class="rf-l" for="rf-phone">Ваш телефон (необязательно)</label>
         <input class="rf-i" id="rf-phone" name="phone" type="tel" maxlength="18" placeholder="+7 (999) 999-9999" autocomplete="tel" inputmode="tel">
         <div style="text-align:center;margin-top:18px"><button class="btn rf-submit" type="submit" style="display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 28px;border:1px solid rgba(255,255,255,.6);font-size:16px;letter-spacing:.02em;text-transform:uppercase;color:rgba(255,255,255,.9)">Отправить</button></div>
@@ -476,13 +470,8 @@ class Component extends DCLogic {
     modal.querySelector('.rf-close').addEventListener('click', () => setOpen(false));
     modal.querySelector('.rf-back').addEventListener('click', () => setOpen(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) setOpen(false); });
-    const name = f.elements['name'], guests = f.elements['guests'], phone = f.elements['phone'];
-    guests.value = '0';
+    const name = f.elements['name'], phone = f.elements['phone'];
     const msg = f.querySelector('.rf-msg'), btn = f.querySelector('.rf-submit');
-    f.querySelectorAll('.rf-step button').forEach(b => b.addEventListener('click', () => {
-      const v = Math.max(0, Math.min(10, (parseInt(guests.value, 10) || 0) + parseInt(b.dataset.d, 10)));
-      guests.value = String(v);
-    }));
     phone.addEventListener('input', () => {
       let d = phone.value.replace(/\D/g, '');
       if (d[0] === '8') d = '7' + d.slice(1);
@@ -503,20 +492,20 @@ class Component extends DCLogic {
       msg.textContent = '';
       if (name.value.trim().length < 2) { name.classList.add('rf-err'); name.focus(); msg.textContent = 'Пожалуйста, укажите фамилию и имя.'; return; }
       if (!ENDPOINT) { msg.textContent = 'Форма пока не подключена к приёму ответов.'; return; }
-      const data = { fio: name.value.trim(), count: guests.value, phone: phone.value };
+      const data = { fio: name.value.trim(), phone: phone.value };
       // сразу показываем успех, а отправка идёт в фоне
       btn.disabled = true;
       msg.textContent = 'Спасибо! Ваш ответ получен.';
       setTimeout(() => {
         setOpen(false);
         msg.textContent = '';
-        f.reset(); guests.value = '0';
+        f.reset();
         btn.disabled = false;
       }, 1800);
       // no-cors: Apps Script не отдаёт CORS-заголовки; keepalive — чтобы запрос дошёл, даже если гость закроет страницу
       fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(data), keepalive: true }).catch(() => {
         // сеть недоступна: возвращаем гостя к форме с введёнными данными
-        name.value = data.fio; guests.value = data.count; phone.value = data.phone;
+        name.value = data.fio; phone.value = data.phone;
         btn.disabled = false;
         setOpen(true);
         msg.textContent = 'Не удалось отправить. Проверьте интернет и нажмите «Отправить» ещё раз.';
